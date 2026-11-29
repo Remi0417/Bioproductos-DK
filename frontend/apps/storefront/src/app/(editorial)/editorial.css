@@ -163,7 +163,8 @@ html[data-theme="dark"] .dk2-products .dk2-heading h2 {
 .dk2-site :where(a, button, summary) {
   -webkit-tap-highlight-color: transparent;
 }
-.dk2-site a {
+/* Zero specificity: a default that any button/link class can override. */
+:where(.dk2-site a) {
   color: inherit;
   text-decoration: none;
 }
@@ -4420,9 +4421,12 @@ html[data-theme="dark"] .dk2-site .dk3-donation-button {
 .dk2-ribbon-message {
   flex: none;
 }
+/* Explicit width, not flex-basis: WebKit (iOS) ignores flex-basis when sizing
+   the max-content track, so the icon overflowed onto the next message. */
 .dk2-ribbon-separator {
   display: flex;
-  flex: 1 0 64px;
+  flex: 1 0 auto;
+  width: 64px;
   align-items: center;
   justify-content: center;
 }
@@ -4503,7 +4507,8 @@ html[data-theme="dark"] .dk2-site .dk3-donation-button {
     min-width: 0;
   }
   .dk2-ribbon-separator {
-    flex: 0 0 16px;
+    flex: 0 0 auto;
+    width: 16px;
   }
   .dk2-ribbon-group[aria-hidden="true"] {
     display: none;
