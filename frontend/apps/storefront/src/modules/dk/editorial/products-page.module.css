@@ -258,6 +258,10 @@
   gap: 32px 24px;
 }
 .card {
+  /* Columna flexible: el precio, la cantidad y el botón quedan siempre al
+     fondo, aunque el título o la descripción ocupen menos líneas. */
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   animation: card-enter 420ms both;
   animation-delay: calc(var(--card-order, 0) * 35ms);
@@ -313,6 +317,9 @@
   text-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
 }
 .cardBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   padding: 17px 2px 0;
 }
 .imageCaption {
@@ -331,12 +338,21 @@
   line-height: 1.25;
 }
 .productDescription {
+  flex-grow: 1;
   min-height: 62px;
   margin: 9px 0 0;
   color: var(--shop-muted);
   font-size: 13px;
   line-height: 1.65;
   text-wrap: pretty;
+}
+/* "Próximamente": el precio sigue a la descripción (alineado con las demás
+   tarjetas) y el botón desactivado baja al fondo. */
+.card[data-proximamente] .productDescription {
+  flex-grow: 0;
+}
+.card[data-proximamente] .productPrice {
+  margin-bottom: auto;
 }
 .productPrice {
   display: flex;

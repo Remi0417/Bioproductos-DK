@@ -656,6 +656,7 @@ export default function ProductsPage() {
                 className={styles.card}
                 key={product.id}
                 style={{ "--card-order": index } as CSSProperties}
+                data-proximamente={product.comingSoon ? "" : undefined}
               >
                 <div
                   className={`${styles.cardVisual} dk2-photo-fit`}
