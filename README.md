@@ -4,7 +4,7 @@ Prototipo de una plataforma web para **BioProductos DK**, empresa chilena de pro
 
 El prototipo propone una mejora del sitio actual ([bioproductosdk.com](https://bioproductosdk.com/)). Usa una arquitectura híbrida: **Next.js** para el sitio, **Django REST + PostgreSQL** para los formularios y la conexión comercial, y **Shopify** para el catálogo, el carrito y el pago. Así se aprovecha la suscripción de Shopify que la tienda ya tiene.
 
-> **Estado:** prototipo completo y publicado. Funciona de punta a punta: formularios guardados en la base de datos, catálogo real desde Shopify, carrito, checkout y pedidos registrados.
+> **Estado:** prototipo completo y publicado. Funciona de punta a punta: formularios guardados en la base de datos, catálogo real desde Shopify, carrito, checkout, pedidos registrados e inicio de sesión opcional para clientes.
 
 ## Sitio publicado
 
@@ -29,6 +29,11 @@ El plan gratuito de Render "duerme" los servicios sin uso: la primera visita pue
   - Checkout en el sitio seguro de Shopify, en español, con despacho a Chile.
   - Tras la compra, el carrito se vacía solo al volver al sitio.
   - Los productos sin stock en Shopify aparecen como **"Próximamente"** y no se pueden agregar. Se habilitan solos al reponer el inventario.
+- **Cuenta de cliente opcional** (`/cuenta`):
+  - Crear cuenta, iniciar sesión y cerrar sesión, con un acceso en el encabezado (muestra la inicial del cliente con la sesión iniciada).
+  - Con sesión, nombre y correo se completan solos en Contacto, Empresas y Donaciones.
+  - Con sesión, el checkout de Shopify recibe el correo del cliente: el pago aparece prellenado y el pedido queda asociado a ese correo.
+  - La cuenta **no es obligatoria**: se puede comprar y escribir como visitante.
 - **Respaldo automático:** si la API no responde, `/productos` muestra una simulación local del catálogo en vez de romperse.
 
 ## Arquitectura
@@ -44,6 +49,7 @@ flowchart LR
 
 - El sitio **nunca** habla directo con Shopify para leer el catálogo: lo pide a Django. Así los tokens de Shopify quedan solo en el servidor.
 - El pago ocurre en el checkout de Shopify. Django crea el carrito (`cartCreate`) y entrega la URL de pago.
+- **Inicio de sesión con JWT:** Django entrega un token de acceso (30 minutos) y uno de renovación (7 días). El sitio los guarda en el navegador y los envía en la cabecera `Authorization: Bearer`. Si el token vence, se renueva solo; si no se puede renovar, el cliente sigue navegando como visitante.
 
 ## Tecnologías utilizadas
 
@@ -63,7 +69,8 @@ flowchart LR
 | Tecnología | Uso |
 |---|---|
 | **Python 3.12** + **Django 6.1** | Servidor y panel de administración |
-| **Django REST Framework** | API de formularios y tienda, con límites anti-spam |
+| **Django REST Framework** | API de formularios, tienda y cuentas, con límites anti-spam |
+| **djangorestframework-simplejwt** | Inicio de sesión de clientes con tokens JWT |
 | **django-cors-headers** | Solo el sitio propio puede llamar a la API |
 | **requests** | Conexión con la Storefront API de Shopify |
 | **python-dotenv** | Variables de entorno en local (`.env`) |
@@ -104,6 +111,7 @@ bioproductosdk/
 │   ├── colaboraciones/      donaciones de materiales
 │   ├── empresas/            solicitudes de empresas
 │   ├── tienda/              conexión con Shopify
+│   ├── cuentas/             registro e inicio de sesión de clientes (JWT)
 │   ├── build.sh             pasos de build en Render
 │   └── requirements.txt
 ├── frontend/                sitio Next.js (monorepo npm)
@@ -124,8 +132,14 @@ bioproductosdk/
 | GET | `/api/tienda/productos/` | Catálogo de Shopify en CLP (caché de 60 s) |
 | POST | `/api/tienda/checkout/` | Crea el carrito en Shopify y devuelve la URL de pago |
 | GET | `/api/tienda/carrito/?id=` | Indica si un carrito ya se convirtió en pedido |
+| POST | `/api/cuentas/registro/` | Crea una cuenta (nombre, correo, contraseña) y devuelve los tokens |
+| POST | `/api/cuentas/login/` | Inicia sesión con correo y contraseña y devuelve los tokens |
+| POST | `/api/cuentas/token/renovar/` | Entrega un token de acceso nuevo a partir del de renovación |
+| GET / PATCH | `/api/cuentas/perfil/` | Datos del cliente con sesión (privado; solo se puede cambiar el nombre) |
 
-Los formularios tienen un límite de 5 envíos por minuto, el checkout de 10 y la consulta del carrito de 30.
+Los formularios tienen un límite de 5 envíos por minuto, el checkout de 10, la consulta del carrito de 30 y el registro e inicio de sesión de 10.
+
+**Seguridad de las cuentas:** las contraseñas se guardan cifradas y pasan por los validadores de Django (largo mínimo, contraseñas comunes, etc.); el inicio de sesión responde con un mensaje genérico para no revelar qué correos tienen cuenta; y un token vencido o inválido nunca bloquea las rutas públicas.
 
 ## Cómo correrlo en local
 
@@ -180,8 +194,11 @@ Ver [`backend/.env.example`](backend/.env.example). Los tokens de Shopify y las 
 
 ```bash
 cd frontend
-npm test            # 47 pruebas unitarias
+npm test            # 47 pruebas unitarias del sitio
 npm run test:e2e    # Playwright (requiere instalar los navegadores)
+
+cd backend
+python manage.py test contacto colaboraciones empresas tienda cuentas   # 37 pruebas de caja blanca
 ```
 
 ## Próximos pasos
@@ -190,7 +207,7 @@ npm run test:e2e    # Playwright (requiere instalar los navegadores)
 - Pasar de la tienda de desarrollo a la suscripción de Shopify de la tienda, con un medio de pago real.
 - Conectar un dominio propio, por ejemplo un subdominio de `bioproductosdk.com`.
 - Envío de correos al recibir formularios. Hoy se guardan en el panel de administración.
-- Autenticación con JWT para un panel propio. Está en el diseño de la arquitectura, pero no en este prototipo.
+- Recuperar la contraseña por correo y mostrar el historial de pedidos en "Mi cuenta".
 - Actualizar las pruebas e2e del inicio a la colección actual de 5 tarjetas.
 
 ## Equipo
