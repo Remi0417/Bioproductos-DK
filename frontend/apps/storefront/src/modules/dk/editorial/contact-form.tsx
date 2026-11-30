@@ -1,8 +1,9 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useRef, useState, type FormEvent } from "react"
 import axios from "axios"
 import Swal from "sweetalert2"
+import { useRellenarConSesion } from "@lib/util/sesion"
 import {
   consultaSchema,
   enviarConsulta,
@@ -20,6 +21,9 @@ const campoTexto = (valor: FormDataEntryValue | null) =>
 
 export default function ContactForm() {
   const [status, setStatus] = useState("")
+  const formRef = useRef<HTMLFormElement>(null)
+  // Con sesión iniciada, nombre y correo se completan solos.
+  useRellenarConSesion(formRef, { nombre: "name", correo: "email" })
   const [enviando, setEnviando] = useState(false)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -90,7 +94,12 @@ export default function ContactForm() {
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit} noValidate>
+    <form
+      ref={formRef}
+      className={styles.form}
+      onSubmit={handleSubmit}
+      noValidate
+    >
       <div className={styles.formHeading}>
         <p className={styles.eyebrow}>CUÉNTANOS UN POCO</p>
         <h2 id="contact-form-title">¿Qué te gustaría conversar?</h2>

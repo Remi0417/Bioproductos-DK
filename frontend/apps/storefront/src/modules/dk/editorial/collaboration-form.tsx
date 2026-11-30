@@ -1,8 +1,9 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useRef, useState, type FormEvent } from "react"
 import axios from "axios"
 import Swal from "sweetalert2"
+import { useRellenarConSesion } from "@lib/util/sesion"
 import {
   colaboracionSchema,
   enviarColaboracion,
@@ -33,6 +34,9 @@ function primerErrorDelServidor(datos: unknown): string | null {
 
 export default function CollaborationForm() {
   const [status, setStatus] = useState("")
+  const formRef = useRef<HTMLFormElement>(null)
+  // Con sesión iniciada, nombre y correo se completan solos.
+  useRellenarConSesion(formRef, { nombre: "nombre", correo: "correo" })
   const [enviando, setEnviando] = useState(false)
   const [material, setMaterial] = useState<string>(
     materialesColaboracion[0].value,
@@ -121,7 +125,12 @@ export default function CollaborationForm() {
       className={`${contactStyles.page} ${styles.section}`}
       aria-labelledby="collaboration-form-title"
     >
-      <form className={contactStyles.form} onSubmit={handleSubmit} noValidate>
+      <form
+        ref={formRef}
+        className={contactStyles.form}
+        onSubmit={handleSubmit}
+        noValidate
+      >
         <div className={contactStyles.formHeading}>
           <p className={contactStyles.eyebrow}>CUÉNTANOS SOBRE EL MATERIAL</p>
           <h2 id="collaboration-form-title">

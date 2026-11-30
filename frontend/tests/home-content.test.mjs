@@ -33,6 +33,7 @@ test("editorial route allowlist has real pages and cannot open commerce or API r
         "/nosotras",
         "/donde-comprar",
         "/contacto",
+        "/cuenta",
       ].includes(path)
     )
       assert.ok(pendingPages[path], path);

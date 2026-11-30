@@ -5140,3 +5140,18 @@ html[data-theme="dark"] .dk2-hero-slide--products .dk2-hero-wash {
     height: 240px;
   }
 }
+
+/* Acceso a la cuenta en el encabezado (mismo estilo que el botón del carrito). */
+.dk2-account-link {
+  text-decoration: none;
+}
+.dk2-account-link[data-sesion="activa"] {
+  background: var(--dk2-forest);
+  border-color: var(--dk2-forest);
+  color: #fffdf4;
+}
+.dk2-account-initial {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}

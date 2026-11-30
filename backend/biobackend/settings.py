@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     'colaboraciones', #aplicacion propia #2
     'empresas', #aplicaciom propia #3
     'tienda', #aplicacion propia #4 (conexion con Shopify)
+    'cuentas', #aplicacion propia #5 (inicio de sesion de clientes con JWT)
     'rest_framework', #api tercera #1
     'corsheaders' # api tercera #2
 ]
@@ -188,13 +189,24 @@ CORS_ALLOWED_ORIGINS = _lista('CORS_ALLOWED_ORIGINS', 'http://localhost:8000,htt
 
 #Django Rest Framework
 REST_FRAMEWORK = {
+    # JWT opcional: con token se identifica al cliente; sin token (o vencido) se trata como visitante.
+    'DEFAULT_AUTHENTICATION_CLASSES': ['cuentas.autenticacion.JWTOpcional'],
     'DEFAULT_THROTTLE_RATES': {
         'contacto': '5/minute', #Maximo 5 consultas por minuto (antispam)
         'colaboraciones': '5/minute', #Maximo 5 consultas por minuto (antispam)
         'empresas': '5/minute', #Maximo 5 consultas por minuto (antispam)
         'checkout': '10/minute', #Maximo 10 pedidos por minuto.
         'carrito': '30/minute', #Consultas del estado del carrito (al volver de Shopify).
+        'cuentas': '10/minute', #Registro e inicio de sesion (evita probar contrasenas a la fuerza).
     },
+}
+
+#JWT (djangorestframework-simplejwt): el token de acceso dura poco y se renueva con el refresh.
+from datetime import timedelta
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=30),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
+    'AUTH_HEADER_TYPES': ('Bearer',),
 }
 #es el límite anti-spam del que hablamos, para el endpoint público.
 

@@ -1,8 +1,9 @@
 "use client"
 
-import { useEffect, useState, type FormEvent } from "react"
+import { useRef, useEffect, useState, type FormEvent } from "react"
 import axios from "axios"
 import Swal from "sweetalert2"
+import { useRellenarConSesion } from "@lib/util/sesion"
 import {
   enviarSolicitudEmpresa,
   esTipoSolicitudEmpresa,
@@ -34,6 +35,9 @@ function primerErrorDelServidor(datos: unknown): string | null {
 
 export default function CompanyForm() {
   const [status, setStatus] = useState("")
+  const formRef = useRef<HTMLFormElement>(null)
+  // Con sesión iniciada, nombre y correo se completan solos.
+  useRellenarConSesion(formRef, { nombre: "nombre", correo: "correo" })
   const [enviando, setEnviando] = useState(false)
   const [tipo, setTipo] = useState<TipoSolicitudEmpresa>(
     tiposSolicitudEmpresa[0].value,
@@ -124,7 +128,12 @@ export default function CompanyForm() {
       className={`${contactStyles.page} ${formStyles.section}`}
       aria-labelledby="company-form-title"
     >
-      <form className={contactStyles.form} onSubmit={handleSubmit} noValidate>
+      <form
+        ref={formRef}
+        className={contactStyles.form}
+        onSubmit={handleSubmit}
+        noValidate
+      >
         <div className={contactStyles.formHeading}>
           <p className={contactStyles.eyebrow}>EMPRESAS · COMERCIO</p>
           <h2 id="company-form-title">Cuéntanos sobre tu organización.</h2>

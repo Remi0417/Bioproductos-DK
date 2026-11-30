@@ -60,6 +60,7 @@ export const editorialPaths = [
   ...primaryNavigation,
   ...complementaryNavigation,
   { label: "Dona tus residuos", href: "/donaciones" },
+  { label: "Mi cuenta", href: "/cuenta" },
 ].map(({ href }) => href)
 
 export const pendingPages = {

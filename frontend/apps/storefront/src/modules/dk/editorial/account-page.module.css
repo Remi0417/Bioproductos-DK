@@ -1,0 +1,129 @@
+.page {
+  padding: clamp(36px, 6vw, 88px) var(--dk2-gutter, 24px)
+    clamp(56px, 8vw, 120px);
+}
+.wrap {
+  display: grid;
+  width: min(100%, 1080px);
+  margin: 0 auto;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: start;
+}
+.intro h1 {
+  margin: 14px 0 16px;
+  color: var(--dk2-ink);
+  font-size: clamp(40px, 5vw, 64px);
+  line-height: 1.02;
+}
+.intro h1 span {
+  color: var(--dk2-leaf);
+}
+.eyebrow {
+  color: var(--dk2-forest);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.lead {
+  max-width: 44ch;
+  color: var(--dk2-muted);
+  font-size: 16px;
+  line-height: 1.6;
+}
+.benefits {
+  display: grid;
+  margin: 26px 0 0;
+  padding: 0;
+  gap: 12px;
+  list-style: none;
+}
+.benefits li {
+  display: flex;
+  gap: 10px;
+  color: var(--dk2-ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.benefits li::before {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 7px;
+  border-radius: 50%;
+  background: var(--dk2-leaf);
+  content: "";
+}
+.optional {
+  margin-top: 22px;
+  color: var(--dk2-muted);
+  font-size: 13px;
+}
+.tabs {
+  display: grid;
+  margin-bottom: 22px;
+  padding: 4px;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  border-radius: 999px;
+  background: rgb(var(--dk2-forest-rgb) / 0.08);
+}
+.tab {
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dk2-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.tabs .tabActive {
+  background: var(--dk2-forest);
+  color: #fffdf4;
+}
+.profile {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 22px;
+}
+.profile dt {
+  margin-top: 12px;
+  color: var(--dk2-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.profile dd {
+  margin: 0;
+  color: var(--dk2-ink);
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.secondary {
+  padding: 12px 18px;
+  border: 1px solid var(--dk2-line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dk2-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.secondary:hover {
+  border-color: var(--dk2-forest);
+}
+@media (max-width: 820px) {
+  .wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

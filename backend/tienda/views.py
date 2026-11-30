@@ -102,8 +102,8 @@ class ProductosView(APIView):
 
 # Mutación GraphQL: crea un carrito en Shopify y devuelve su enlace de pago.
 CREAR_CARRITO = """
-mutation CrearCarrito($lineas: [CartLineInput!]!) @inContext(country: CL, language: ES) {
-  cartCreate(input: { lines: $lineas, buyerIdentity: { countryCode: CL } }) {
+mutation CrearCarrito($lineas: [CartLineInput!]!, $comprador: CartBuyerIdentityInput!) @inContext(country: CL, language: ES) {
+  cartCreate(input: { lines: $lineas, buyerIdentity: $comprador }) {
     cart { id checkoutUrl }
     userErrors { field message }
   }
@@ -126,8 +126,13 @@ class CheckoutView(APIView):
             {'merchandiseId': linea['variante_id'], 'quantity': linea['cantidad']}
             for linea in serializer.validated_data['lineas']
         ]
+        # Con sesión iniciada, Shopify recibe el correo del cliente: el checkout
+        # aparece prellenado y el pedido queda asociado a ese correo.
+        comprador = {'countryCode': 'CL'}
+        if request.user.is_authenticated and request.user.email:
+            comprador['email'] = request.user.email
         try:
-            datos = consultar(CREAR_CARRITO, {'lineas': lineas})
+            datos = consultar(CREAR_CARRITO, {'lineas': lineas, 'comprador': comprador})
         except ShopifyError:
             return Response(
                 {'detail': 'No pudimos iniciar el pago. Inténtalo en unos minutos.'},

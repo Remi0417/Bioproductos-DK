@@ -2,6 +2,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { Suspense } from "react"
 import { emptyHeaderCart } from "@lib/util/header-cart"
+import HeaderAccount from "./header-account"
 import HeaderCart from "./header-cart"
 import HeaderCartPopover from "./header-cart-popover"
 import SiteNavigation from "./navigation"
@@ -59,6 +60,7 @@ export function SiteHeader() {
                 </svg>
               </span>
             </Link>
+            <HeaderAccount />
             {process.env.DK_DEMO_PREVIEW === "true" ? (
               <HeaderCartPopover summary={emptyHeaderCart("preview")} />
             ) : (

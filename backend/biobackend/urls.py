@@ -23,4 +23,5 @@ urlpatterns = [
     path('api/colaboraciones/',include('colaboraciones.urls')),
     path('api/empresas/', include('empresas.urls')),
     path('api/tienda/', include('tienda.urls')),
+    path('api/cuentas/', include('cuentas.urls')),
 ]
