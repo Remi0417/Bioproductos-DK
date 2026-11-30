@@ -257,6 +257,10 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 32px 24px;
 }
+/* Si la última fila tiene una sola tarjeta, va centrada. */
+.grid > .card:last-child:nth-child(3n + 1) {
+  grid-column: 2;
+}
 .card {
   /* Columna flexible: el precio, la cantidad y el botón quedan siempre al
      fondo, aunque el título o la descripción ocupen menos líneas. */
@@ -346,13 +350,10 @@
   line-height: 1.65;
   text-wrap: pretty;
 }
-/* "Próximamente": el precio sigue a la descripción (alineado con las demás
-   tarjetas) y el botón desactivado baja al fondo. */
+/* "Próximamente": el precio queda alineado con las demás tarjetas y el
+   botón desactivado va justo debajo (sin espacio vacío entre ambos). */
 .card[data-proximamente] .productDescription {
   flex-grow: 0;
-}
-.card[data-proximamente] .productPrice {
-  margin-bottom: auto;
 }
 .productPrice {
   display: flex;
@@ -1592,6 +1593,14 @@ html[data-theme="dark"] .pageEnd a {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 26px 13px;
+  }
+  .grid > .card:last-child:nth-child(3n + 1) {
+    grid-column: auto;
+  }
+  .grid > .card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 6.5px);
   }
   .cardVisual {
     aspect-ratio: 0.9;
